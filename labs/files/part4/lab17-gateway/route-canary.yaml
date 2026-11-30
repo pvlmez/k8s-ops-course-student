@@ -1,0 +1,22 @@
+# Lab 17 - one public name, two versions: a canary release.
+#   http://podinfo.localhost
+#     header "X-Canary: always"  -> green (testers opt in)
+#     everyone else              -> 80 % blue, 20 % green
+# Docs: https://gateway-api.sigs.k8s.io/guides/traffic-splitting/
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: podinfo
+spec:
+  parentRefs:
+    - { name: traefik-gateway, namespace: traefik }
+  hostnames: ["podinfo.localhost"]
+  rules:
+    - matches:
+        - headers:
+            - { name: X-Canary, value: always }
+      backendRefs:
+        - { name: podinfo-green, port: 80 }
+    - backendRefs:
+        - { name: podinfo-blue, port: 80, weight: 80 }
+        - { name: podinfo-green, port: 80, weight: 20 }

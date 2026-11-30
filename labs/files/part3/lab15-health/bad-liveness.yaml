@@ -1,0 +1,24 @@
+# Lab 15 - ticket: "podinfo-live keeps restarting, but the app logs look fine".
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: podinfo-live
+  labels: { app: podinfo-live }
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: podinfo-live }
+  template:
+    metadata:
+      labels: { app: podinfo-live }
+    spec:
+      containers:
+        - name: podinfo
+          image: ghcr.io/stefanprodan/podinfo:6.17.0
+          ports:
+            - containerPort: 9898
+          livenessProbe:
+            httpGet: { path: /healthz, port: 9899 }
+            initialDelaySeconds: 2
+            periodSeconds: 3
+            failureThreshold: 2

@@ -1,0 +1,5 @@
+# Module 21 - metrics-server, so 'kubectl top' works.
+# kind's kubelets use self-signed serving certificates; in a lab we skip
+# verifying them. NEVER do this on a real cluster.
+args:
+  - --kubelet-insecure-tls

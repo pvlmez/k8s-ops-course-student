@@ -1,0 +1,5 @@
+node_modules/
+dist/
+validation-report-*.txt
+validation-report-*.log
+.DS_Store

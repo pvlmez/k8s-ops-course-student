@@ -1,0 +1,10 @@
+FROM python
+MAINTAINER ops-team@example.com
+ENV API_KEY=sk-live-0123456789abcdef
+ADD . /app
+RUN apt-get update
+RUN apt-get install -y curl vim
+WORKDIR /app
+RUN rm secrets.env
+EXPOSE 8000
+CMD echo "starting sample-app" && python app.py

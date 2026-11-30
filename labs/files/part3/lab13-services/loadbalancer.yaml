@@ -1,0 +1,13 @@
+# Lab 13 - ask the platform for an external load balancer.
+# On a cloud, the cloud controller creates one. In kind, nobody does - until
+# you start cloud-provider-kind (./scripts/start-cloud-provider.sh).
+apiVersion: v1
+kind: Service
+metadata:
+  name: podinfo-lb
+spec:
+  type: LoadBalancer
+  selector: { app: podinfo }
+  ports:
+    - port: 80
+      targetPort: http

@@ -1,0 +1,8 @@
+# Lab 20 - the next release's settings: more replicas, a new message.
+# Applied together with shop-values.yaml (later files win):
+#   helm upgrade shop oci://ghcr.io/stefanprodan/charts/podinfo --version 6.17.0 \
+#     -f shop-values.yaml -f shop-values-v2.yaml
+replicaCount: 3
+ui:
+  message: "Upgraded with Helm"
+  color: "#2e7d32"

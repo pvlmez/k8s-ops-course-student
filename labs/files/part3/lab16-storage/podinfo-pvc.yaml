@@ -1,0 +1,29 @@
+# Lab 16 - podinfo writes files to /data (POST /store). Backed by the PVC,
+# they survive Pod deletion, rescheduling and Deployment updates.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: podinfo
+  labels: { app: podinfo }
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate                 # old Pod gone BEFORE the new one starts: a ReadWriteOnce
+                                   # volume can't be attached to two nodes at once
+  selector:
+    matchLabels: { app: podinfo }
+  template:
+    metadata:
+      labels: { app: podinfo }
+    spec:
+      containers:
+        - name: podinfo
+          image: ghcr.io/stefanprodan/podinfo:6.17.0
+          ports:
+            - containerPort: 9898
+          volumeMounts:
+            - { name: data, mountPath: /data }
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: podinfo-data

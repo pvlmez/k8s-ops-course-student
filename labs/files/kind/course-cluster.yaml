@@ -1,0 +1,42 @@
+# kind cluster used from Module 10 onwards.
+#
+# Don't run `kind create cluster` with this file directly - use
+#   ./scripts/create-cluster.sh
+# which pins the node image (from versions.env) and wires up the local registry.
+#
+# Why the port mappings? On Docker Desktop the kind nodes live inside a hidden
+# VM, so their IP addresses can't be reached from Windows. Docker *can* publish
+# container ports on localhost, so we publish a few fixed NodePorts from the
+# control-plane node container. kube-proxy forwards NodePort traffic to the
+# right Pod, whichever node it runs on.
+#
+#   http://localhost        -> NodePort 30080  (Traefik Gateway, Module 17)
+#   https://localhost       -> NodePort 30443  (Traefik Gateway TLS)
+#   http://localhost:30000  -> NodePort 30000  (your own NodePort Services)
+#   http://localhost:30001  -> NodePort 30001
+#   http://localhost:30002  -> NodePort 30002
+#
+# Docs: https://kind.sigs.k8s.io/docs/user/configuration/#extra-port-mappings
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: course
+nodes:
+  - role: control-plane
+    extraPortMappings:
+      - containerPort: 30080
+        hostPort: 80
+        protocol: TCP
+      - containerPort: 30443
+        hostPort: 443
+        protocol: TCP
+      - containerPort: 30000
+        hostPort: 30000
+        protocol: TCP
+      - containerPort: 30001
+        hostPort: 30001
+        protocol: TCP
+      - containerPort: 30002
+        hostPort: 30002
+        protocol: TCP
+  - role: worker
+  - role: worker

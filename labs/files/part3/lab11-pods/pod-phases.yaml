@@ -1,0 +1,26 @@
+# Lab 11 - Pods that finish. restartPolicy: Never means "run once".
+#   done   exits 0  -> phase Succeeded, STATUS Completed
+#   broken exits 3  -> phase Failed,    STATUS Error
+apiVersion: v1
+kind: Pod
+metadata:
+  name: done
+  labels: { app: batch }
+spec:
+  restartPolicy: Never
+  containers:
+    - name: job
+      image: busybox:1.37
+      command: ["sh", "-c", "echo working...; sleep 5; echo finished"]
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: broken
+  labels: { app: batch }
+spec:
+  restartPolicy: Never
+  containers:
+    - name: job
+      image: busybox:1.37
+      command: ["sh", "-c", "echo 'cannot find input file' >&2; exit 3"]

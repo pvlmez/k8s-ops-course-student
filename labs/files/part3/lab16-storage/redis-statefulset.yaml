@@ -1,0 +1,45 @@
+# Lab 16 - a StatefulSet: Pods with stable names (redis-0, redis-1), stable DNS
+# (redis-0.redis) and one PVC EACH (data-redis-0, data-redis-1).
+# Docs: https://kubernetes.io/docs/concepts/workloads/controllers/statefulset/
+#
+# Two independent Redis servers - NOT a replicated Redis cluster. Running a
+# real replicated database is a job for its operator or Helm chart.
+apiVersion: v1
+kind: Service
+metadata:
+  name: redis
+spec:
+  clusterIP: None                  # "headless": DNS returns the Pod IPs, one name per Pod
+  selector: { app: redis }
+  ports:
+    - port: 6379
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: redis
+spec:
+  serviceName: redis               # the headless Service that gives each Pod its DNS name
+  replicas: 2
+  selector:
+    matchLabels: { app: redis }
+  template:
+    metadata:
+      labels: { app: redis }
+    spec:
+      containers:
+        - name: redis
+          image: redis:8.0-alpine
+          args: ["redis-server", "--appendonly", "yes"]   # args = the image's CMD; "command" would replace its ENTRYPOINT
+          ports:
+            - containerPort: 6379
+          volumeMounts:
+            - { name: data, mountPath: /data }
+  volumeClaimTemplates:            # a PVC per Pod, created on demand, kept when the Pod goes
+    - metadata:
+        name: data
+      spec:
+        accessModes: [ReadWriteOnce]
+        resources:
+          requests:
+            storage: 100Mi

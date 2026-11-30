@@ -1,0 +1,40 @@
+# Lab 11 - one Pod, three containers.
+#
+#   write-config  init container: runs to completion BEFORE anything else starts.
+#                 Writes a file into a shared emptyDir volume.
+#   heartbeat     sidecar (an init container with restartPolicy: Always): starts
+#                 first and keeps running next to the app. It reaches podinfo on
+#                 localhost - all containers in a Pod share one network namespace.
+#   podinfo       the app. Reads /config (PODINFO_CONFIG_PATH) and shows the file
+#                 at http://localhost:9898/configs
+#
+# Docs: https://kubernetes.io/docs/concepts/workloads/pods/init-containers/
+#       https://kubernetes.io/docs/concepts/workloads/pods/sidecar-containers/
+apiVersion: v1
+kind: Pod
+metadata:
+  name: podinfo-plus
+  labels: { app: podinfo-plus }
+spec:
+  initContainers:
+    - name: write-config
+      image: busybox:1.37
+      command: ["sh", "-c", "echo \"written by the init container at $(date)\" > /config/greeting.txt"]
+      volumeMounts:
+        - { name: config, mountPath: /config }
+    - name: heartbeat
+      image: busybox:1.37
+      restartPolicy: Always          # <- this makes it a sidecar
+      command: ["sh", "-c", "while true; do echo \"$(date +%T) $(wget -qO- http://localhost:9898/healthz 2>&1)\"; sleep 10; done"]
+  containers:
+    - name: podinfo
+      image: ghcr.io/stefanprodan/podinfo:6.17.0
+      env:
+        - { name: PODINFO_CONFIG_PATH, value: /config }
+      ports:
+        - containerPort: 9898
+      volumeMounts:
+        - { name: config, mountPath: /config }
+  volumes:
+    - name: config
+      emptyDir: {}                   # scratch space that lives as long as the Pod

@@ -1,0 +1,21 @@
+# Lab 14 - configuration kept OUTSIDE the image.
+# Docs: https://kubernetes.io/docs/concepts/configuration/configmap/
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: podinfo-env             # values for environment variables
+data:
+  ui.message: "Configured by a ConfigMap"
+  ui.color: "#2e7d32"
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: podinfo-files           # whole files, mounted as a directory
+data:
+  settings.yaml: |
+    featureFlags:
+      newCheckout: false
+    maxItems: 50
+  motd.txt: |
+    Maintenance window: Sunday 02:00-04:00 UTC

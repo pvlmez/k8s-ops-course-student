@@ -1,0 +1,15 @@
+# Lab 15 - requests == limits for every resource -> QoS class Guaranteed:
+# the last Pods to be evicted when a node runs short of memory.
+# Docs: https://kubernetes.io/docs/concepts/workloads/pods/pod-qos/
+apiVersion: v1
+kind: Pod
+metadata:
+  name: podinfo-guaranteed
+  labels: { app: podinfo-qos }
+spec:
+  containers:
+    - name: podinfo
+      image: ghcr.io/stefanprodan/podinfo:6.17.0
+      resources:
+        requests: { cpu: 100m, memory: 64Mi }
+        limits:   { cpu: 100m, memory: 64Mi }

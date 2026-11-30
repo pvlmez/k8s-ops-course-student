@@ -1,0 +1,19 @@
+# Lab 15 - ticket: "podinfo-big was deployed an hour ago and never started".
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: podinfo-big
+  labels: { app: podinfo-big }
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: podinfo-big }
+  template:
+    metadata:
+      labels: { app: podinfo-big }
+    spec:
+      containers:
+        - name: podinfo
+          image: ghcr.io/stefanprodan/podinfo:6.17.0
+          resources:
+            requests: { cpu: "64", memory: 64Mi }

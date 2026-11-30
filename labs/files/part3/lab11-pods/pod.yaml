@@ -1,0 +1,16 @@
+# Lab 11 - the smallest thing Kubernetes runs: one Pod, one container.
+# Docs: https://kubernetes.io/docs/concepts/workloads/pods/
+apiVersion: v1
+kind: Pod
+metadata:
+  name: podinfo
+  labels:                      # labels: free-form key/value tags - selectors find objects by them
+    app: podinfo
+    tier: web
+    env: lab
+spec:
+  containers:
+    - name: podinfo
+      image: ghcr.io/stefanprodan/podinfo:6.17.0
+      ports:
+        - containerPort: 9898  # documentation only - like EXPOSE in a Dockerfile

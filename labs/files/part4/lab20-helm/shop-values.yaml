@@ -1,0 +1,28 @@
+# Lab 20 - YOUR settings for the podinfo chart. Everything not listed here
+# keeps the chart's default:  helm show values oci://ghcr.io/stefanprodan/charts/podinfo
+#
+#   helm install shop oci://ghcr.io/stefanprodan/charts/podinfo --version 6.16.0 -f shop-values.yaml
+replicaCount: 2
+
+ui:
+  message: "Installed with Helm"
+  color: "#0f6e8c"
+
+# The chart can run its own Redis next to podinfo and wire up the cache.
+redis:
+  enabled: true
+  repository: redis            # the course's pinned Redis image (pre-pulled)
+  tag: 8.0-alpine
+
+# Publish through the Gateway from Lab 17: http://shop.localhost
+httpRoute:
+  enabled: true
+  parentRefs:
+    - name: traefik-gateway
+      namespace: traefik
+  hostnames:
+    - shop.localhost
+
+resources:
+  requests: { cpu: 10m, memory: 32Mi }
+  limits:   { memory: 128Mi }

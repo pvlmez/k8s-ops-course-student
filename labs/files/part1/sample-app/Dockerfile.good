@@ -1,0 +1,30 @@
+# Small, pinned base image
+FROM python:3.13-alpine
+
+# Who built it, which version - shows up in `docker inspect`
+LABEL org.opencontainers.image.title="sample-app" \
+      org.opencontainers.image.version="1.0.0" \
+      org.opencontainers.image.description="Course sample app (Module 4)"
+
+# A dedicated non-root user with a fixed UID
+RUN addgroup -S app && adduser -S -G app -u 10001 app
+
+WORKDIR /app
+
+# Copy only what the app needs (see Dockerfile.good.dockerignore)
+COPY --chown=app:app app.py .
+
+# Non-secret configuration only - secrets are passed at run time
+ENV APP_VERSION=1.0.0 \
+    PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1
+
+USER 10001
+EXPOSE 8000
+
+# Docker (not Kubernetes - it has its own probes) uses this to report health
+HEALTHCHECK --interval=10s --timeout=3s --start-period=5s --retries=3 \
+  CMD wget -qO- http://127.0.0.1:8000/healthz || exit 1
+
+# Exec form: python is PID 1 and receives SIGTERM directly
+CMD ["python", "app.py"]

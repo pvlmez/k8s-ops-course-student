@@ -1,0 +1,34 @@
+# Lab 18 - podinfo hardened to the "restricted" Pod Security Standard.
+# Docs: https://kubernetes.io/docs/tasks/configure-pod-container/security-context/
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: podinfo
+  labels: { app: podinfo }
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: podinfo }
+  template:
+    metadata:
+      labels: { app: podinfo }
+    spec:
+      securityContext:                  # Pod level: applies to every container
+        runAsNonRoot: true              # refuse to start as UID 0
+        runAsUser: 10001                # numeric: the image's USER "app" is a name, which
+        runAsGroup: 10001               #   runAsNonRoot can't verify
+        seccompProfile:
+          type: RuntimeDefault          # the container runtime's syscall filter
+      containers:
+        - name: podinfo
+          image: ghcr.io/stefanprodan/podinfo:6.17.0
+          ports:
+            - containerPort: 9898
+          securityContext:              # container level
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests: { cpu: 50m, memory: 32Mi }
+            limits:   { memory: 64Mi }

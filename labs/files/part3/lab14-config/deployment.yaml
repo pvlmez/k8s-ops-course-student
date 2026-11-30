@@ -1,0 +1,42 @@
+# Lab 14 - the same image, configured three ways:
+#   env vars from a ConfigMap   -> read ONCE, when the container starts
+#   files from a ConfigMap      -> updated in the running Pod (after up to ~1 minute)
+#   a Secret as env and as file -> same rules as ConfigMaps
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: podinfo
+  labels: { app: podinfo }
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: podinfo }
+  template:
+    metadata:
+      labels: { app: podinfo }
+    spec:
+      containers:
+        - name: podinfo
+          image: ghcr.io/stefanprodan/podinfo:6.17.0
+          env:
+            - name: PODINFO_UI_MESSAGE
+              valueFrom:
+                configMapKeyRef: { name: podinfo-env, key: ui.message }
+            - name: PODINFO_UI_COLOR
+              valueFrom:
+                configMapKeyRef: { name: podinfo-env, key: ui.color }
+            - name: API_TOKEN
+              valueFrom:
+                secretKeyRef: { name: podinfo-secret, key: api-token }
+            - name: PODINFO_CONFIG_PATH     # podinfo shows this directory at /configs
+              value: /config
+          ports:
+            - containerPort: 9898
+          volumeMounts:
+            - { name: files, mountPath: /config, readOnly: true }
+            - { name: secret, mountPath: /secrets, readOnly: true }
+      volumes:
+        - name: files
+          configMap: { name: podinfo-files }
+        - name: secret
+          secret: { secretName: podinfo-secret }

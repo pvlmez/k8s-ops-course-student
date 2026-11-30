@@ -1,0 +1,34 @@
+# Lab 12 - a Deployment keeps N identical Pods running and replaces them
+# gradually when the Pod template changes.
+# Docs: https://kubernetes.io/docs/concepts/workloads/controllers/deployment/
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: podinfo
+  labels: { app: podinfo }
+  annotations:
+    kubernetes.io/change-cause: "initial deploy of 6.16.0"   # shown by 'kubectl rollout history'
+spec:
+  replicas: 4
+  selector:
+    matchLabels: { app: podinfo }     # which Pods belong to this Deployment
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1                     # at most 1 Pod above 'replicas' during an update
+      maxUnavailable: 0               # never go below 'replicas' ready Pods
+  minReadySeconds: 5                  # a new Pod must stay ready 5 s before it counts (slows the rollout so you can watch)
+  progressDeadlineSeconds: 60         # report a stuck rollout after 60 s (default 600)
+  revisionHistoryLimit: 5             # old ReplicaSets kept for rollback
+  template:                           # the Pod template - change anything here and a rollout starts
+    metadata:
+      labels: { app: podinfo }
+    spec:
+      containers:
+        - name: podinfo
+          image: ghcr.io/stefanprodan/podinfo:6.16.0
+          ports:
+            - containerPort: 9898
+          readinessProbe:             # Module 15 - "don't count me until /readyz answers"
+            httpGet: { path: /readyz, port: 9898 }
+            periodSeconds: 2

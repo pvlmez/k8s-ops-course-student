@@ -1,0 +1,40 @@
+# Lab 20 / Module 21 - kube-prometheus-stack sized for a laptop kind cluster.
+# Chart: https://github.com/prometheus-community/helm-charts/tree/main/charts/kube-prometheus-stack
+# Version pinned in versions.env (KPS_CHART_VERSION).
+#
+#   helm install monitoring prometheus-community/kube-prometheus-stack \
+#     --version "$KPS_CHART_VERSION" -n monitoring --create-namespace -f monitoring-values.yaml
+
+# kind runs these control-plane parts bound to 127.0.0.1 inside the node, so
+# Prometheus can't scrape them - turn the targets off instead of seeing
+# permanent "target down" alerts. Real clusters usually keep them.
+kubeControllerManager: { enabled: false }
+kubeScheduler: { enabled: false }
+kubeEtcd: { enabled: false }
+kubeProxy: { enabled: false }
+
+# Docker Desktop's node filesystem can't be mounted with host-to-container
+# propagation; node-exporter then fails to start. Skip the root fs mount.
+prometheus-node-exporter:
+  hostRootFsMount:
+    enabled: false
+
+prometheus:
+  prometheusSpec:
+    retention: 6h                     # a lab, not a history
+    resources:
+      requests: { cpu: 100m, memory: 400Mi }
+      limits:   { memory: 1Gi }
+    # pick up ServiceMonitors from every release, not only this chart's
+    serviceMonitorSelectorNilUsesHelmValues: false
+    podMonitorSelectorNilUsesHelmValues: false
+
+alertmanager:
+  alertmanagerSpec:
+    resources:
+      requests: { cpu: 10m, memory: 32Mi }
+
+grafana:
+  adminUser: admin                    # password: generated, stored in a Secret (Lab 20)
+  resources:
+    requests: { cpu: 50m, memory: 128Mi }

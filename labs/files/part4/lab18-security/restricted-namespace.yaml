@@ -1,0 +1,11 @@
+# Lab 18 - Pod Security Admission: the namespace label decides which Pods may
+# be created here. "restricted" = the hardened profile.
+#   enforce -> reject violating Pods     warn -> allow, print a warning
+# Docs: https://kubernetes.io/docs/concepts/security/pod-security-standards/
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: lab18-restricted
+  labels:
+    pod-security.kubernetes.io/enforce: restricted
+    pod-security.kubernetes.io/warn: restricted

@@ -1,0 +1,23 @@
+# Lab 15 - ticket: "podinfo-mem never stays up".
+# PODINFO_STRESS_MEMORY makes podinfo load that many MB into memory at start-up.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: podinfo-mem
+  labels: { app: podinfo-mem }
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: podinfo-mem }
+  template:
+    metadata:
+      labels: { app: podinfo-mem }
+    spec:
+      containers:
+        - name: podinfo
+          image: ghcr.io/stefanprodan/podinfo:6.17.0
+          env:
+            - { name: PODINFO_STRESS_MEMORY, value: "256" }
+          resources:
+            requests: { cpu: 50m, memory: 32Mi }
+            limits:   { cpu: 200m, memory: 64Mi }

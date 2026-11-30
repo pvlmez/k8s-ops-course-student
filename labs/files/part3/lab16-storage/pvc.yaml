@@ -1,0 +1,13 @@
+# Lab 16 - "I need 100 MiB of disk that outlives my Pods".
+# No storageClassName: the cluster's default StorageClass is used
+# (in kind: 'standard', the local-path provisioner).
+# Docs: https://kubernetes.io/docs/concepts/storage/persistent-volumes/
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: podinfo-data
+spec:
+  accessModes: [ReadWriteOnce]     # one node at a time
+  resources:
+    requests:
+      storage: 100Mi

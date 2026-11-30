@@ -1,0 +1,13 @@
+# Lab 13 - open podinfo on a port of EVERY node.
+# The course cluster maps node port 30000 to http://localhost:30000 (kind extraPortMappings).
+apiVersion: v1
+kind: Service
+metadata:
+  name: podinfo-nodeport
+spec:
+  type: NodePort
+  selector: { app: podinfo }
+  ports:
+    - port: 80
+      targetPort: http
+      nodePort: 30000           # 30000-32767; leave it out and Kubernetes picks one

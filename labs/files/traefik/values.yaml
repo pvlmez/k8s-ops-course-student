@@ -1,0 +1,42 @@
+# Helm values for Traefik as the course Gateway API controller (Module 17).
+# Chart: https://github.com/traefik/traefik-helm-chart  (version pinned in versions.env)
+#
+# Install (after the Gateway API CRDs):
+#   helm upgrade --install traefik traefik/traefik \
+#     --namespace traefik --create-namespace \
+#     --version "$TRAEFIK_CHART_VERSION" -f labs/files/traefik/values.yaml
+
+providers:
+  kubernetesGateway:
+    enabled: true          # watch Gateway / HTTPRoute objects
+  kubernetesIngress:
+    enabled: true          # also serve classic Ingress objects (for comparison)
+
+# The chart creates a GatewayClass "traefik" and a Gateway "traefik-gateway"
+# in the traefik namespace. Let HTTPRoutes from any namespace attach to it.
+gateway:
+  listeners:
+    web:
+      port: 8000
+      protocol: HTTP
+      namespacePolicy:
+        from: All
+
+# kind on Docker Desktop has no load balancer, so expose Traefik on fixed
+# NodePorts. course-cluster.yaml maps 30080 -> localhost:80, 30443 -> :443.
+service:
+  spec:
+    type: NodePort
+ports:
+  web:
+    nodePort: 30080
+  websecure:
+    nodePort: 30443
+
+# Keep the footprint small on a laptop
+resources:
+  requests:
+    cpu: 50m
+    memory: 64Mi
+  limits:
+    memory: 256Mi

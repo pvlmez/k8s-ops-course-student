@@ -1,0 +1,15 @@
+# Lab 18 - let Pods labelled role=client reach podinfo on its port. Nothing else.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: podinfo-allow-clients
+spec:
+  podSelector:
+    matchLabels: { app: podinfo }   # the Pods this policy protects
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels: { role: client }
+      ports:
+        - { protocol: TCP, port: 9898 }

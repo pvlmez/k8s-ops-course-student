@@ -1,0 +1,10 @@
+# Lab 13 - a ticket: "the new Service doesn't answer". Find out why.
+apiVersion: v1
+kind: Service
+metadata:
+  name: podinfo-v2
+spec:
+  selector: { app: podinfo-web }
+  ports:
+    - port: 80
+      targetPort: 9898

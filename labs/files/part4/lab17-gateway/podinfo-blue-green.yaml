@@ -1,0 +1,68 @@
+# Lab 17 - two versions of podinfo side by side, each behind its own Service.
+#   blue  = 6.16.0 (the current release)
+#   green = 6.17.0 (the new release)
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: podinfo-blue
+  labels: { app: podinfo, track: blue }
+spec:
+  replicas: 2
+  selector:
+    matchLabels: { app: podinfo, track: blue }
+  template:
+    metadata:
+      labels: { app: podinfo, track: blue }
+    spec:
+      containers:
+        - name: podinfo
+          image: ghcr.io/stefanprodan/podinfo:6.16.0
+          env:
+            - { name: PODINFO_UI_COLOR, value: "#0f6e8c" }
+            - { name: PODINFO_UI_MESSAGE, value: "blue - current release" }
+          ports:
+            - { name: http, containerPort: 9898 }
+          readinessProbe:
+            httpGet: { path: /readyz, port: http }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: podinfo-blue
+spec:
+  selector: { app: podinfo, track: blue }
+  ports:
+    - { name: http, port: 80, targetPort: http }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: podinfo-green
+  labels: { app: podinfo, track: green }
+spec:
+  replicas: 2
+  selector:
+    matchLabels: { app: podinfo, track: green }
+  template:
+    metadata:
+      labels: { app: podinfo, track: green }
+    spec:
+      containers:
+        - name: podinfo
+          image: ghcr.io/stefanprodan/podinfo:6.17.0
+          env:
+            - { name: PODINFO_UI_COLOR, value: "#2e7d32" }
+            - { name: PODINFO_UI_MESSAGE, value: "green - new release" }
+          ports:
+            - { name: http, containerPort: 9898 }
+          readinessProbe:
+            httpGet: { path: /readyz, port: http }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: podinfo-green
+spec:
+  selector: { app: podinfo, track: green }
+  ports:
+    - { name: http, port: 80, targetPort: http }

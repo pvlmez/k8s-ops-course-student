@@ -1,0 +1,28 @@
+# Lab 18 - least privilege for a monitoring tool: read Pods and their logs in
+# ONE namespace, nothing else.
+# Docs: https://kubernetes.io/docs/reference/access-authn-authz/rbac/
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: log-reader          # an identity for software running in the cluster
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role                  # namespaced; ClusterRole = cluster-wide
+metadata:
+  name: pod-log-reader
+rules:
+  - apiGroups: [""]         # "" = the core API group (Pods, Services, ConfigMaps...)
+    resources: ["pods", "pods/log"]
+    verbs: ["get", "list", "watch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding           # WHO gets the Role, WHERE (this namespace)
+metadata:
+  name: log-reader-can-read-pods
+subjects:
+  - kind: ServiceAccount
+    name: log-reader
+roleRef:
+  kind: Role
+  name: pod-log-reader
+  apiGroup: rbac.authorization.k8s.io

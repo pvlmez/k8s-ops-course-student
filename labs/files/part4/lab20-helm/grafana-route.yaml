@@ -1,0 +1,14 @@
+# Lab 20 - Grafana through the Gateway: http://grafana.localhost
+# The Service name comes from the release name: <release>-grafana
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: grafana
+  namespace: monitoring
+spec:
+  parentRefs:
+    - { name: traefik-gateway, namespace: traefik }
+  hostnames: ["grafana.localhost"]
+  rules:
+    - backendRefs:
+        - { name: monitoring-grafana, port: 80 }

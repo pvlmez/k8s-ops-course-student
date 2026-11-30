@@ -1,0 +1,40 @@
+# podinfo + Redis as one Compose project (Module 7, Lab 7)
+#
+#   docker compose up -d        start (or update) everything
+#   docker compose ps           what's running
+#   docker compose logs -f      follow all logs
+#   docker compose down         stop and remove containers + network (keeps volumes)
+#   docker compose down -v      ...and the volumes - deletes the data!
+#
+# Docs: https://docs.docker.com/reference/compose-file/
+
+name: podinfo-stack
+
+services:
+  redis:
+    image: redis:8.0-alpine
+    command: [redis-server, --appendonly, "yes"]        # write data to disk, not just memory
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    restart: unless-stopped
+
+  podinfo:
+    image: ghcr.io/stefanprodan/podinfo:${PODINFO_VERSION:-6.17.0}
+    ports:
+      - "8080:9898"
+    environment:
+      PODINFO_CACHE_SERVER: tcp://redis:6379     # "redis" = the service name above
+      PODINFO_UI_MESSAGE: ${UI_MESSAGE:-Hello from Compose}
+      PODINFO_UI_COLOR: "#0f6e8c"
+    depends_on:
+      redis:
+        condition: service_healthy               # wait until Redis answers PING
+    restart: unless-stopped
+
+volumes:
+  redis-data:
